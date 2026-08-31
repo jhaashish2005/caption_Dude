@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syncaption"
+version = "0.1.0"
+description = "Autogenerate lightweight speech-to-text captions for video and sync them to the video (SRT + burned-in subtitles)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "faster-whisper>=1.0.0",
+    "ctranslate2<4.5.0",
+    "imageio-ffmpeg>=0.5.0",
+]
+
+[project.scripts]
+syncaption = "syncaption.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["syncaption*"]

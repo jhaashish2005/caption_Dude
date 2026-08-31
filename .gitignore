@@ -1,0 +1,12 @@
+# venv / python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# outputs
+*.wav
+*.srt
+*_captioned.*
