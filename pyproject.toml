@@ -12,10 +12,19 @@ dependencies = [
     "faster-whisper>=1.0.0",
     "ctranslate2<4.5.0",
     "imageio-ffmpeg>=0.5.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "python-multipart>=0.0.9",
 ]
 
 [project.scripts]
 syncaption = "syncaption.cli:main"
+syncaption-web = "backend.serve:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
 
 [tool.setuptools.packages.find]
-include = ["syncaption*"]
+include = ["syncaption*", "backend*"]
