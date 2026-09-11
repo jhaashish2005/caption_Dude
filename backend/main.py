@@ -1,4 +1,4 @@
-"""FastAPI application for SyncCaption.
+"""FastAPI application for CaptionDude.
 
 Run (from the project root, with the venv active):
     uvicorn backend.main:app --reload --port 8000
@@ -6,6 +6,7 @@ Run (from the project root, with the venv active):
 Frontend static build (if present) is served from ``frontend/dist``.
 """
 
+import json
 import shutil
 import tempfile
 from pathlib import Path
@@ -18,7 +19,7 @@ from pydantic import BaseModel
 from typing import Optional
 
 from . import caption_io, db, emojify, pipeline, tasks, translate
-from .audio_probe import burn_subs, get_dimensions, make_thumbnail, probe_duration
+from .audio_probe import burn_subs, get_dimensions, make_thumbnail, probe_duration, probe_video_info
 from .template_seed import SEED_TEMPLATES
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -35,7 +36,7 @@ for d in (UPLOAD_DIR, AUDIO_DIR, CAPTION_DIR, THUMB_DIR, BURN_DIR):
 db.init(DB_PATH)
 db.seed_templates(SEED_TEMPLATES)
 
-app = FastAPI(title="SyncCaption API", version="0.1.0")
+app = FastAPI(title="CaptionDude API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -127,18 +128,22 @@ def delete_template(template_id: str) -> dict:
     return {"status": "deleted"}
 
 
+def _serialize_video(v: dict) -> dict:
+    """Add frontend-facing fields to a video row (URLs + camelCase meta)."""
+    thumb = THUMB_DIR / f"{v['id']}.jpg"
+    v["thumbnail_url"] = f"/api/videos/{v['id']}/thumbnail" if thumb.exists() else None
+    v["video_url"] = f"/api/videos/{v['id']}/stream"
+    v["is_burned"] = bool(v.get("source_video_id"))
+    v["caption_sets"] = db.list_caption_sets(v["id"])
+    v["aspectRatio"] = v.pop("aspect_ratio", "") or None
+    if v.get("canvas") is None:
+        v["canvas"] = {"mode": "auto", "aspectRatio": "auto"}
+    return v
+
+
 @app.get("/api/videos")
 def list_videos() -> list[dict]:
-    items = db.list_videos()
-    result = []
-    for v in items:
-        thumb = THUMB_DIR / f"{v['id']}.jpg"
-        v["thumbnail_url"] = f"/api/videos/{v['id']}/thumbnail" if thumb.exists() else None
-        v["video_url"] = f"/api/videos/{v['id']}/stream"
-        v["is_burned"] = bool(v.get("source_video_id"))
-        v["caption_sets"] = db.list_caption_sets(v["id"])
-        result.append(v)
-    return result
+    return [_serialize_video(v) for v in db.list_videos()]
 
 
 @app.post("/api/videos", status_code=201)
@@ -151,9 +156,20 @@ async def upload_video(file: UploadFile = File(...)) -> dict:
     with open(target, "wb") as fh:
         shutil.copyfileobj(file.file, fh)
     record = db.create_video(file_name, file.filename or file_name, str(target))
+    info = probe_video_info(target)
+    fields: dict = {"canvas": json.dumps({"mode": "auto", "aspectRatio": "auto"})}
+    if info["width"]:
+        fields.update(
+            width=info["width"],
+            height=info["height"],
+            aspect_ratio=info["aspect_ratio"],
+            orientation=info["orientation"],
+        )
+    if fields:
+        db.update_video(record["id"], **fields)
     make_thumbnail(target, THUMB_DIR / f"{record['id']}.jpg", 0.0)
-    record["thumbnail_url"] = f"/api/videos/{record['id']}/thumbnail"
-    return record
+    record = db.get_video(record["id"])
+    return _serialize_video(record)
 
 
 @app.get("/api/videos/{video_id}")
@@ -161,12 +177,7 @@ def get_video(video_id: str) -> dict:
     video = db.get_video(video_id)
     if not video:
         raise HTTPException(404, "video not found")
-    thumb = THUMB_DIR / f"{video_id}.jpg"
-    video["thumbnail_url"] = f"/api/videos/{video_id}/thumbnail" if thumb.exists() else None
-    video["video_url"] = f"/api/videos/{video_id}/stream"
-    video["is_burned"] = bool(video.get("source_video_id"))
-    video["caption_sets"] = db.list_caption_sets(video_id)
-    return video
+    return _serialize_video(video)
 
 
 @app.post("/api/videos/{video_id}/transcribe")
@@ -197,6 +208,29 @@ async def import_captions(video_id: str, content: str = Form(...),
         lambda vid: pipeline.run_import(vid, DATA_DIR, content, strategy, language),
     )
     return {"status": "started"}
+
+
+class CanvasPayload(BaseModel):
+    mode: str = "auto"            # auto | manual
+    aspectRatio: str = "auto"     # auto | 9:16 | 4:5 | 1:1 | 16:9
+
+
+@app.put("/api/videos/{video_id}/canvas")
+def set_canvas(video_id: str, payload: CanvasPayload) -> dict:
+    video = db.get_video(video_id)
+    if not video:
+        raise HTTPException(404, "video not found")
+    if payload.mode not in ("auto", "manual"):
+        raise HTTPException(400, "mode must be 'auto' or 'manual'")
+    valid_ratios = {"auto", "9:16", "4:5", "1:1", "16:9"}
+    if payload.aspectRatio not in valid_ratios:
+        raise HTTPException(
+            400, "aspectRatio must be one of 'auto', '9:16', '4:5', '1:1', '16:9'")
+    db.update_video(
+        video_id,
+        canvas=json.dumps({"mode": payload.mode, "aspectRatio": payload.aspectRatio}),
+    )
+    return _serialize_video(db.get_video(video_id))
 
 
 @app.get("/api/videos/{video_id}/captions")
@@ -358,11 +392,23 @@ class BurnStyle(BaseModel):
     maxWords: Optional[int] = None
     showBox: Optional[bool] = None
     wordBehavior: Optional[str] = None
+    syncStyle: Optional[str] = None
     entryAnimation: Optional[str] = None
     exitAnimation: Optional[str] = None
     wordAnimation: Optional[str] = None
     animationDuration: Optional[int] = None
+    animationSpeed: Optional[float] = None
     template: Optional[str] = None
+    wordBox: Optional[str] = None
+    boxColor: Optional[str] = None
+    boxActiveColor: Optional[str] = None
+    boxRadius: Optional[int] = None
+    boxPadX: Optional[int] = None
+    boxPadY: Optional[int] = None
+    markerTextColor: Optional[str] = None
+    secondaryColor: Optional[str] = None
+    glow: Optional[bool] = None
+    glowColor: Optional[str] = None
 
 
 def _style_dict(s: Optional[BurnStyle]) -> dict:
@@ -396,28 +442,36 @@ def burn_video(video_id: str, style: Optional[BurnStyle] = None) -> dict:
     out = BURN_DIR / out_name
     job_key = f"{video['id']}:burn:{tag}:{ts}"
 
+    from . import ass_render, canvas as canvas_util
+    dims = get_dimensions(Path(video["path"]))
+    canvas = canvas_util.resolve_canvas(video.get("canvas"), dims)
+    out_w, out_h = canvas["width"], canvas["height"]
+    fit = (out_w, out_h) if dims and (out_w, out_h) != tuple(dims) else None
+
     if template:
         # Template-based burn: render word-timed ASS for Kalakar-style looks
-        from . import ass_render
-        dims = get_dimensions(Path(video["path"])) or (1920, 1080)
         overrides = {k: v for k, v in style_opts.items() if v is not None}
         srt = CAPTION_DIR / f"{video['id']}.burnsrc.ass"
         srt.write_text(ass_render.render_ass(
-            cues, width=dims[0], height=dims[1], template=str(template),
-            style=overrides,
+            cues, width=out_w, height=out_h, template=str(template),
+            style=overrides, ratio=canvas["ratio"],
         ), encoding="utf-8")
         tasks.runner.start(
             job_key,
             lambda vid: _do_burn_template(vid, Path(video["path"]), srt, out,
-                                          video["original_name"], tag),
+                                          video["original_name"], tag, fit),
         )
     else:
-        srt = CAPTION_DIR / f"{video['id']}.burnsrc.srt"
-        srt.write_text(caption_io.to_srt(cues), encoding="utf-8")
+        # Custom burn: position-aware ASS honoring style X/Y + safe zones
+        srt = CAPTION_DIR / f"{video['id']}.burnsrc.ass"
+        srt.write_text(ass_render.render_custom_ass(
+            cues, width=out_w, height=out_h, style=style_opts,
+            ratio=canvas["ratio"],
+        ), encoding="utf-8")
         tasks.runner.start(
             job_key,
-            lambda vid: _do_burn(vid, Path(video["path"]), srt, out, style_opts,
-                                 video["original_name"], tag),
+            lambda vid: _do_burn(vid, Path(video["path"]), srt, out,
+                                 video["original_name"], tag, fit),
         )
     return {"status": "started", "burn_url": f"/api/videos/{video_id}/burned?file={out_name}"}
 
@@ -439,17 +493,19 @@ def _register_burned_output(source_video_id: str, source_name: str, tag: str,
 
 
 def _do_burn_template(video_id: str, video_path: Path, srt: Path, out: Path,
-                      source_name: str, tag: str) -> None:
+                      source_name: str, tag: str,
+                      fit: tuple[int, int] | None = None) -> None:
     db.update_video(video_id, status="processing", stage="burn", progress=0.5)
-    burn_subs(video_path, srt, out)
+    burn_subs(video_path, srt, out, canvas=fit)
     db.update_video(video_id, status="ready", stage="done", progress=1.0)
     _register_burned_output(video_id, source_name, tag, out)
 
 
 def _do_burn(video_id: str, video_path: Path, srt: Path, out: Path,
-             style: dict | None = None, source_name: str = "", tag: str = "custom") -> None:
+             source_name: str = "", tag: str = "custom",
+             fit: tuple[int, int] | None = None) -> None:
     db.update_video(video_id, status="processing", stage="burn", progress=0.5)
-    burn_subs(video_path, srt, out, style)
+    burn_subs(video_path, srt, out, canvas=fit)
     db.update_video(video_id, status="ready", stage="done", progress=1.0)
     _register_burned_output(video_id, source_name, tag, out)
 

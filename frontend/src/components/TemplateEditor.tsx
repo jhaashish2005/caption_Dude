@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AnimMode, BurnStyle, CaptionTemplate, TemplateInput, TextCase, WordBehavior } from '../types'
+import { FONTS } from '../fonts'
 import TemplatePreview from './TemplatePreview'
 
 interface Props {
@@ -8,7 +9,6 @@ interface Props {
   onClose: () => void
 }
 
-const FONTS = ['DejaVu Sans', 'Arial', 'Arial Black', 'Times New Roman', 'Courier New', 'Verdana', 'Georgia', 'Helvetica']
 const WEIGHTS: { value: BurnStyle['fontWeight']; label: string }[] = [
   { value: 'normal', label: 'Regular' },
   { value: 'bold', label: 'Bold' },
@@ -22,9 +22,10 @@ const CASE_MODES: { value: TextCase; label: string }[] = [
   { value: 'capitalize', label: 'Capitalize' },
 ]
 const BEHAVIORS: { value: WordBehavior; label: string }[] = [
-  { value: 'none', label: 'Static (no word highlight)' },
+  { value: 'none', label: 'Static' },
   { value: 'active-highlight', label: 'Active word highlight' },
   { value: 'emphasis', label: 'Word-by-word emphasis' },
+  { value: 'alternate', label: 'Alternating two-tone' },
 ]
 const ANIMS: { value: AnimMode; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -32,6 +33,15 @@ const ANIMS: { value: AnimMode; label: string }[] = [
   { value: 'fade', label: 'Fade' },
   { value: 'slide-up', label: 'Slide up' },
   { value: 'bounce', label: 'Bounce' },
+  { value: 'zoom', label: 'Zoom in' },
+  { value: 'slam', label: 'Slam' },
+  { value: 'blur-in', label: 'Blur in' },
+  { value: 'kinetic-slam', label: 'Kinetic slam' },
+  { value: 'weight', label: 'Weight shift' },
+  { value: 'karaoke', label: 'Karaoke sweep' },
+  { value: 'highlight', label: 'Highlight' },
+  { value: 'slide-out', label: 'Slide out' },
+  { value: 'zoom-out', label: 'Zoom out' },
 ]
 const ALIGNS: { value: number; label: string }[] = [
   { value: 2, label: 'Bottom center' },
@@ -40,13 +50,13 @@ const ALIGNS: { value: number; label: string }[] = [
   { value: 5, label: 'Middle center' },
   { value: 8, label: 'Top center' },
 ]
-const SLUGS = ['mrbeast', 'hormozi', 'imangadzhi', 'aliabdaal', 'bubble', 'devinjatho', 'editingschool', 'rajshamani', 'varunmayya', 'mumbai', 'neon', 'retro', 'classic']
+const SLUGS = ['kinetic-slam', 'pill-karaoke', 'weight-shift', 'hustle', 'soft-ai', 'gaming', 'one-word', 'capcut-pop', 'editorial-serif', 'kinetic-type', 'neon-karaoke', 'zoom-cinematic', 'hype-bounce', 'marker-notes', 'bubble-talk', 'modern-pill', 'broadcast', 'two-tone-pod', 'desi-street', 'minimal-2026', 'classic']
 
 const DEFAULT_STYLE: BurnStyle = {
   font: 'Arial',
   fontSize: 28,
   primaryColor: '#FFFFFF',
-  highlightColor: '#FFD400',
+  highlightColor: '#FFB6A6',
   inactiveColor: '#D4D4D8',
   outlineColor: '#000000',
   backColor: '#000000',
@@ -86,15 +96,12 @@ function defaultTemplate(): TemplateInput {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block text-xs">
-      <span className="mb-1 block text-slate-600 dark:text-slate-300">{label}</span>
+    <label className="block">
+      <span className="ui-label">{label}</span>
       {children}
     </label>
   )
 }
-
-const inputCls =
-  'w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200'
 
 export default function TemplateEditor({ template, onSave, onClose }: Props) {
   const [input, setInput] = useState<TemplateInput>(() =>
@@ -156,23 +163,21 @@ export default function TemplateEditor({ template, onSave, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-white/10">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="ui-page-title !text-lg">
               {template ? `Edit template — ${template.name}` : 'Create custom template'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Every value is a live-forwarding caption configuration.
-            </p>
+            <p className="ui-muted mt-0.5 text-xs">Every value is a live caption configuration.</p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ui-btn ui-btn--ghost ui-btn--sm !h-8 !w-8 !p-0"
             title="Close"
           >
-            ✕
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
 
@@ -180,45 +185,38 @@ export default function TemplateEditor({ template, onSave, onClose }: Props) {
           {/* LEFT: live preview + identity */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Live preview</h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Updates as you edit</span>
+              <h3 className="ui-section-title text-sm">Live preview</h3>
+              <span className="ui-muted text-xs">Updates as you edit</span>
             </div>
             <TemplatePreview template={previewTemplate} />
 
-            <div className="mt-4 rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Identity</h3>
+            <div className="ui-card mt-4 p-4">
+              <h3 className="ui-section-title mb-3 text-sm">Identity</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Row label="Template name">
-                  <input className={inputCls} value={input.name}
-                    onChange={(e) => setMeta({ name: e.target.value })} />
+                  <input className="ui-input" value={input.name} onChange={(e) => setMeta({ name: e.target.value })} />
                 </Row>
                 <Row label="Preview text">
-                  <input className={inputCls} value={input.preview}
-                    onChange={(e) => setMeta({ preview: e.target.value })} />
+                  <input className="ui-input" value={input.preview} onChange={(e) => setMeta({ preview: e.target.value })} />
                 </Row>
                 <Row label="Short description">
-                  <input className={inputCls} value={input.description}
-                    onChange={(e) => setMeta({ description: e.target.value })} />
+                  <input className="ui-input" value={input.description} onChange={(e) => setMeta({ description: e.target.value })} />
                 </Row>
                 <Row label="Best for">
-                  <input className={inputCls} value={input.bestFor}
-                    onChange={(e) => setMeta({ bestFor: e.target.value })} />
+                  <input className="ui-input" value={input.bestFor} onChange={(e) => setMeta({ bestFor: e.target.value })} />
                 </Row>
                 <Row label="Customizable">
-                  <select className={inputCls} value={input.customizable}
-                    onChange={(e) => setMeta({ customizable: e.target.value as 'Full' | 'Partial' })}>
+                  <select className="ui-select" value={input.customizable} onChange={(e) => setMeta({ customizable: e.target.value as 'Full' | 'Partial' })}>
                     <option value="Full">Full</option>
                     <option value="Partial">Partial</option>
                   </select>
                 </Row>
                 <Row label="Tags (comma separated)">
-                  <input className={inputCls} value={input.tags.join(', ')}
-                    onChange={(e) => setMeta({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
+                  <input className="ui-input" value={input.tags.join(', ')} onChange={(e) => setMeta({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
                 </Row>
                 <div className="sm:col-span-2">
                   <Row label="Features (one per line)">
-                    <textarea rows={3} className={inputCls} value={input.features.join('\n')}
-                      onChange={(e) => setMeta({ features: e.target.value.split('\n').map((t) => t.trim()).filter(Boolean) })} />
+                    <textarea rows={3} className="ui-textarea" value={input.features.join('\n')} onChange={(e) => setMeta({ features: e.target.value.split('\n').map((t) => t.trim()).filter(Boolean) })} />
                   </Row>
                 </div>
               </div>
@@ -227,44 +225,38 @@ export default function TemplateEditor({ template, onSave, onClose }: Props) {
 
           {/* RIGHT: style config */}
           <div className="space-y-4">
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Typography</h3>
+            <div className="ui-card p-4">
+              <h3 className="ui-section-title mb-3 text-sm">Typography</h3>
               <div className="grid grid-cols-2 gap-3">
                 <Row label="Font family">
-                  <select className={inputCls} value={input.style.font ?? 'Arial'}
-                    onChange={(e) => setStyle({ font: e.target.value })}>
+                  <select className="ui-select" value={input.style.font ?? 'Arial'} onChange={(e) => setStyle({ font: e.target.value })}>
                     {FONTS.map((f) => <option key={f}>{f}</option>)}
                   </select>
                 </Row>
                 <Row label="Font weight">
-                  <select className={inputCls} value={input.style.fontWeight ?? 'normal'}
-                    onChange={(e) => setStyle({ fontWeight: e.target.value as BurnStyle['fontWeight'] })}>
+                  <select className="ui-select" value={input.style.fontWeight ?? 'normal'} onChange={(e) => setStyle({ fontWeight: e.target.value as BurnStyle['fontWeight'] })}>
                     {WEIGHTS.map((w) => <option key={w.value as string} value={w.value as string}>{w.label}</option>)}
                   </select>
                 </Row>
                 <Row label={`Font size · ${input.style.fontSize ?? 28}px`}>
-                  <input type="range" min={12} max={72} value={input.style.fontSize ?? 28}
-                    onChange={(e) => setStyle({ fontSize: Number(e.target.value) })} className="w-full accent-violet-500" />
+                  <input type="range" min={12} max={72} value={input.style.fontSize ?? 28} onChange={(e) => setStyle({ fontSize: Number(e.target.value) })} className="ui-range mt-2" />
                 </Row>
                 <Row label="Text case">
-                  <select className={inputCls} value={input.style.textCase ?? 'none'}
-                    onChange={(e) => setStyle({ textCase: e.target.value as TextCase })}>
+                  <select className="ui-select" value={input.style.textCase ?? 'none'} onChange={(e) => setStyle({ textCase: e.target.value as TextCase })}>
                     {CASE_MODES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                   </select>
                 </Row>
                 <Row label={`Letter spacing · ${input.style.letterSpacing ?? 0}px`}>
-                  <input type="range" min={0} max={8} step={0.5} value={input.style.letterSpacing ?? 0}
-                    onChange={(e) => setStyle({ letterSpacing: Number(e.target.value) })} className="w-full accent-violet-500" />
+                  <input type="range" min={0} max={8} step={0.5} value={input.style.letterSpacing ?? 0} onChange={(e) => setStyle({ letterSpacing: Number(e.target.value) })} className="ui-range mt-2" />
                 </Row>
                 <Row label={`Line height · ${input.style.lineHeight ?? 1.15}`}>
-                  <input type="range" min={0.8} max={2} step={0.05} value={input.style.lineHeight ?? 1.15}
-                    onChange={(e) => setStyle({ lineHeight: Number(e.target.value) })} className="w-full accent-violet-500" />
+                  <input type="range" min={0.8} max={2} step={0.05} value={input.style.lineHeight ?? 1.15} onChange={(e) => setStyle({ lineHeight: Number(e.target.value) })} className="ui-range mt-2" />
                 </Row>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Colours</h3>
+            <div className="ui-card p-4">
+              <h3 className="ui-section-title mb-3 text-sm">Colours</h3>
               <div className="grid grid-cols-3 gap-3">
                 {([
                   ['primaryColor', 'Text'],
@@ -274,122 +266,102 @@ export default function TemplateEditor({ template, onSave, onClose }: Props) {
                   ['backColor', 'Background'],
                   ['shadowColor', 'Shadow'],
                 ] as [keyof BurnStyle, string][]).map(([key, label]) => (
-                  <label key={key} className="block text-xs">
-                    <span className="mb-1 block text-slate-600 dark:text-slate-300">{label}</span>
-                    <input type="color"
+                  <label key={key} className="block">
+                    <span className="ui-label">{label}</span>
+                    <input
+                      type="color"
                       value={/^#[0-9a-fA-F]{6}$/.test(input.style[key] as string) ? (input.style[key] as string) : '#000000'}
                       onChange={(e) => setStyle({ [key]: e.target.value } as Partial<BurnStyle>)}
-                      className="h-8 w-full cursor-pointer rounded border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950" />
+                      className="h-8 w-full cursor-pointer rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"
+                    />
                   </label>
                 ))}
                 <div className="col-span-3 grid grid-cols-2 gap-3">
                   <Row label={`Outline width · ${input.style.outline ?? 0}`}>
-                    <input type="range" min={0} max={6} value={input.style.outline ?? 0}
-                      onChange={(e) => setStyle({ outline: Number(e.target.value) })} className="w-full accent-violet-500" />
+                    <input type="range" min={0} max={6} value={input.style.outline ?? 0} onChange={(e) => setStyle({ outline: Number(e.target.value) })} className="ui-range mt-2" />
                   </Row>
                   <Row label={`Shadow depth · ${input.style.shadow ?? 0}`}>
-                    <input type="range" min={0} max={6} value={input.style.shadow ?? 0}
-                      onChange={(e) => setStyle({ shadow: Number(e.target.value) })} className="w-full accent-violet-500" />
+                    <input type="range" min={0} max={6} value={input.style.shadow ?? 0} onChange={(e) => setStyle({ shadow: Number(e.target.value) })} className="ui-range mt-2" />
                   </Row>
-                  <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" checked={input.style.bold ?? false}
-                      onChange={(e) => setStyle({ bold: e.target.checked })} className="accent-violet-500" />
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" checked={input.style.bold ?? false} onChange={(e) => setStyle({ bold: e.target.checked })} className="ui-checkbox" />
                     Bold text
                   </label>
-                  <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" checked={input.style.showBox ?? false}
-                      onChange={(e) => setStyle({ showBox: e.target.checked })} className="accent-violet-500" />
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" checked={input.style.showBox ?? false} onChange={(e) => setStyle({ showBox: e.target.checked })} className="ui-checkbox" />
                     Opaque box behind text
                   </label>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Layout</h3>
+            <div className="ui-card p-4">
+              <h3 className="ui-section-title mb-3 text-sm">Layout</h3>
               <div className="grid grid-cols-2 gap-3">
                 <Row label="Alignment">
-                  <select className={inputCls} value={input.style.alignment ?? 2}
-                    onChange={(e) => setStyle({ alignment: Number(e.target.value) })}>
+                  <select className="ui-select" value={input.style.alignment ?? 2} onChange={(e) => setStyle({ alignment: Number(e.target.value) })}>
                     {ALIGNS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                   </select>
                 </Row>
                 <Row label={`X position · ${Math.round((input.style.positionX ?? 0.5) * 100)}%`}>
-                  <input type="range" min={0} max={100} value={Math.round((input.style.positionX ?? 0.5) * 100)}
-                    onChange={(e) => setStyle({ positionX: Number(e.target.value) / 100 })} className="w-full accent-violet-500" />
+                  <input type="range" min={0} max={100} value={Math.round((input.style.positionX ?? 0.5) * 100)} onChange={(e) => setStyle({ positionX: Number(e.target.value) / 100 })} className="ui-range mt-2" />
                 </Row>
                 <Row label={`Y position · ${Math.round((input.style.positionY ?? 0.85) * 100)}%`}>
-                  <input type="range" min={0} max={100} value={Math.round((input.style.positionY ?? 0.85) * 100)}
-                    onChange={(e) => setStyle({ positionY: Number(e.target.value) / 100 })} className="w-full accent-violet-500" />
+                  <input type="range" min={0} max={100} value={Math.round((input.style.positionY ?? 0.85) * 100)} onChange={(e) => setStyle({ positionY: Number(e.target.value) / 100 })} className="ui-range mt-2" />
                 </Row>
                 <Row label="Max lines">
-                  <input type="number" min={1} max={5} className={inputCls} value={input.style.maxLines ?? ''}
-                    onChange={(e) => setStyle({ maxLines: e.target.value ? Number(e.target.value) : undefined })} />
+                  <input type="number" min={1} max={5} className="ui-input" value={input.style.maxLines ?? ''} onChange={(e) => setStyle({ maxLines: e.target.value ? Number(e.target.value) : undefined })} />
                 </Row>
                 <Row label="Max words per caption">
-                  <input type="number" min={1} max={20} className={inputCls} value={input.style.maxWords ?? ''}
-                    onChange={(e) => setStyle({ maxWords: e.target.value ? Number(e.target.value) : undefined })} />
+                  <input type="number" min={1} max={20} className="ui-input" value={input.style.maxWords ?? ''} onChange={(e) => setStyle({ maxWords: e.target.value ? Number(e.target.value) : undefined })} />
                 </Row>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Word behaviour &amp; animation</h3>
+            <div className="ui-card p-4">
+              <h3 className="ui-section-title mb-3 text-sm">Word behaviour &amp; animation</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
                   <Row label="Word behaviour">
-                    <select className={inputCls} value={input.style.wordBehavior ?? 'none'}
-                      onChange={(e) => setStyle({ wordBehavior: e.target.value as WordBehavior })}>
+                    <select className="ui-select" value={input.style.wordBehavior ?? 'none'} onChange={(e) => setStyle({ wordBehavior: e.target.value as WordBehavior })}>
                       {BEHAVIORS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
                     </select>
                   </Row>
                 </div>
                 <Row label="Entry animation">
-                  <select className={inputCls} value={input.style.entryAnimation ?? 'none'}
-                    onChange={(e) => setStyle({ entryAnimation: e.target.value as AnimMode })}>
+                  <select className="ui-select" value={input.style.entryAnimation ?? 'none'} onChange={(e) => setStyle({ entryAnimation: e.target.value as AnimMode })}>
                     {ANIMS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                   </select>
                 </Row>
                 <Row label="Word animation">
-                  <select className={inputCls} value={input.style.wordAnimation ?? 'none'}
-                    onChange={(e) => setStyle({ wordAnimation: e.target.value as AnimMode })}>
+                  <select className="ui-select" value={input.style.wordAnimation ?? 'none'} onChange={(e) => setStyle({ wordAnimation: e.target.value as AnimMode })}>
                     {ANIMS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                   </select>
                 </Row>
                 <Row label="Exit animation">
-                  <select className={inputCls} value={input.style.exitAnimation ?? 'none'}
-                    onChange={(e) => setStyle({ exitAnimation: e.target.value as AnimMode })}>
+                  <select className="ui-select" value={input.style.exitAnimation ?? 'none'} onChange={(e) => setStyle({ exitAnimation: e.target.value as AnimMode })}>
                     {ANIMS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
                   </select>
                 </Row>
-                <Row label={`Animation duration · ${input.style.animationDuration ?? 280}ms`}>
-                  <input type="range" min={100} max={700} step={10} value={input.style.animationDuration ?? 280}
-                    onChange={(e) => setStyle({ animationDuration: Number(e.target.value) })} className="w-full accent-violet-500" />
+                <Row label={`Duration · ${input.style.animationDuration ?? 280}ms`}>
+                  <input type="range" min={100} max={700} step={10} value={input.style.animationDuration ?? 280} onChange={(e) => setStyle({ animationDuration: Number(e.target.value) })} className="ui-range mt-2" />
                 </Row>
-                <Row label="Burn renderer">
-                  <select className={inputCls} value={input.style.template ?? 'classic'}
-                    onChange={(e) => setStyle({ template: e.target.value })}>
-                    {SLUGS.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </Row>
+                <div className="col-span-2">
+                  <Row label="Burn renderer">
+                    <select className="ui-select" value={input.style.template ?? 'classic'} onChange={(e) => setStyle({ template: e.target.value })}>
+                      {SLUGS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </Row>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4 dark:border-white/10">
+        <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4 dark:border-slate-800">
           {error && <span className="mr-auto text-xs text-red-600 dark:text-red-400">{error}</span>}
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={save}
-            disabled={saving || !input.name.trim()}
-            className="rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-violet-600/30 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50"
-          >
+          <button onClick={onClose} className="ui-btn ui-btn--secondary">Cancel</button>
+          <button onClick={save} disabled={saving || !input.name.trim()} className="ui-btn ui-btn--primary">
             {saving ? 'Saving…' : template ? 'Save template' : 'Create template'}
           </button>
         </div>

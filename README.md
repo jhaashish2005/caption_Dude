@@ -1,6 +1,6 @@
-# syncaption
+# CaptionDude
 
-Autogenerate lightweight speech-to-text captions for video and sync them to the video.
+Professional speech-to-text captions for video, synced to every word. Make every word move.
 
 Pipeline:
 

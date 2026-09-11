@@ -1,4 +1,4 @@
-"""SQLite persistence for the SyncCaption web app.
+"""SQLite persistence for the CaptionDude web app.
 
 A single database file holds:
   * videos    – the uploaded source files plus their pipeline status
@@ -80,6 +80,15 @@ def init(database_path: str | Path) -> None:
         except sqlite3.OperationalError:
             pass  # column already exists
 
+        # Lightweight migration: source video detection metadata (canvas/format).
+        for col, decl in (("width", "INTEGER"), ("height", "INTEGER"),
+                          ("aspect_ratio", "TEXT"), ("orientation", "TEXT"),
+                          ("canvas", "TEXT")):
+            try:
+                conn.execute(f"ALTER TABLE videos ADD COLUMN {col} {decl}")
+            except sqlite3.OperationalError:
+                pass  # column already exists
+
 
 @contextmanager
 def _connect():
@@ -129,16 +138,29 @@ def create_burned_video(file_name: str, original_name: str, path: str,
     return get_video(vid)
 
 
+def _row_video(row: sqlite3.Row) -> dict:
+    data = dict(row)
+    raw_canvas = data.get("canvas")
+    if raw_canvas:
+        try:
+            data["canvas"] = json.loads(raw_canvas)
+        except ValueError:
+            data["canvas"] = None
+    else:
+        data["canvas"] = None
+    return data
+
+
 def get_video(video_id: str) -> dict | None:
     with _connect() as conn:
         row = conn.execute("SELECT * FROM videos WHERE id=?", (video_id,)).fetchone()
-    return dict(row) if row else None
+    return _row_video(row) if row else None
 
 
 def list_videos() -> list[dict]:
     with _connect() as conn:
         rows = conn.execute("SELECT * FROM videos ORDER BY created_at DESC").fetchall()
-    return [dict(r) for r in rows]
+    return [_row_video(r) for r in rows]
 
 
 def list_burned(source_video_id: str) -> list[dict]:
@@ -147,13 +169,14 @@ def list_burned(source_video_id: str) -> list[dict]:
             "SELECT * FROM videos WHERE source_video_id=? ORDER BY created_at DESC",
             (source_video_id,),
         ).fetchall()
-    return [dict(r) for r in rows]
+    return [_row_video(r) for r in rows]
 
 
 def update_video(video_id: str, **fields) -> None:
     if not fields:
         return
-    allowed = {"status", "stage", "progress", "error", "language", "duration"}
+    allowed = {"status", "stage", "progress", "error", "language", "duration",
+               "width", "height", "aspect_ratio", "orientation", "canvas"}
     sets = ", ".join(f"{k}=?" for k in fields if k in allowed)
     values = [fields[k] for k in fields if k in allowed]
     if not sets:
@@ -235,24 +258,48 @@ def _delete_video(video_id: str) -> None:
 
 
 def seed_templates(seed: list[dict]) -> None:
-    """Insert the built-in templates on first run. Existing rows are kept so a
-    customised library never gets overwritten by an app restart."""
+    """Sync the built-in templates with the shipped seed.
+
+    Built-in rows (``is_custom=0``) that no longer exist in the seed are
+    removed and every seeded template is upserted, so updating the template
+    library (adding/renaming/replacing styles) is reflected on the next boot
+    without ever touching a user's custom templates.
+    """
+    seed_ids = {t["id"] for t in seed}
+    with _connect() as conn:
+        rows = conn.execute(
+            "SELECT id FROM templates WHERE is_custom=0"
+        ).fetchall()
+        for row in rows:
+            if row["id"] not in seed_ids:
+                conn.execute("DELETE FROM templates WHERE id=?", (row["id"],))
     for tpl in seed:
-        row = get_template(tpl["id"])
-        if row is not None:
-            continue
-        create_template(
-            tpl_id=tpl["id"],
-            name=tpl["name"],
-            description=tpl.get("description", ""),
-            preview=tpl.get("preview", ""),
-            best_for=tpl.get("best_for", ""),
-            customizable=tpl.get("customizable", "Full"),
-            tags=tpl.get("tags", []),
-            features=tpl.get("features", []),
-            style=tpl.get("style", {}),
-            is_custom=0,
-        )
+        existing = get_template(tpl["id"])
+        if existing is None:
+            create_template(
+                tpl_id=tpl["id"],
+                name=tpl["name"],
+                description=tpl.get("description", ""),
+                preview=tpl.get("preview", ""),
+                best_for=tpl.get("best_for", ""),
+                customizable=tpl.get("customizable", "Full"),
+                tags=tpl.get("tags", []),
+                features=tpl.get("features", []),
+                style=tpl.get("style", {}),
+                is_custom=0,
+            )
+        else:
+            update_template(
+                tpl["id"],
+                name=tpl["name"],
+                description=tpl.get("description", ""),
+                preview=tpl.get("preview", ""),
+                best_for=tpl.get("best_for", ""),
+                customizable=tpl.get("customizable", "Full"),
+                tags=tpl.get("tags", []),
+                features=tpl.get("features", []),
+                style=tpl.get("style", {}),
+            )
 
 
 def _row_template(row: sqlite3.Row) -> dict:

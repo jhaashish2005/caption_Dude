@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "Single source of truth for caption animation timing/deltas. Both the live preview (frontend/src/motion.ts) and the burnt export (backend/ass_render.py) read THIS file, so preview and export always agree. Times are wall-clock milliseconds; pixel deltas are fractions of the canvas height so they are resolution-independent.",
+  "speed": { "default": 1.0, "min": 0.5, "max": 2.0 },
+  "wordAnim": {
+    "none": {},
+    "highlight": { "color": true, "ms": 0 },
+    "karaoke": { "color": true, "fill": true, "ms": 0 },
+    "fade": { "alpha": [[0, 0], [100, 1]], "ms": 140 },
+    "pop": { "scale": [[0, 1.2], [100, 1.0]], "ms": 90 },
+    "bounce": { "scale": [[0, 1.18], [55, 1.08], [100, 1.0]], "ms": 150 },
+    "slide-up": { "alpha": [[0, 0], [100, 1]], "dy": [[0, 0.03], [100, 0]], "ms": 140 },
+    "kinetic-slam": { "alpha": [[0, 0], [100, 1]], "scale": [[0, 0.4], [60, 1.12], [100, 1.0]], "ms": 170 },
+    "zoom": { "alpha": [[0, 0.3], [100, 1]], "scale": [[0, 0.5], [100, 1.0]], "ms": 140 },
+    "weight": { "color": true, "alpha": [[0, 0.45], [100, 1]], "scale": [[0, 0.96], [100, 1.0]], "ms": 160 }
+  },
+  "entryAnim": {
+    "none": {},
+    "fade": { "alpha": [[0, 0], [100, 1]], "ms": 140 },
+    "slide-up": { "alpha": [[0, 0], [100, 1]], "dy": [[0, 0.04], [100, 0]], "ms": 200 },
+    "pop": { "alpha": [[0, 0], [100, 1]], "scale": [[0, 1.15], [100, 1.0]], "ms": 200 },
+    "bounce": { "alpha": [[0, 0], [100, 1]], "scale": [[0, 1.2], [55, 0.97], [100, 1.0]], "ms": 260 },
+    "zoom": { "alpha": [[0, 0], [100, 1]], "scale": [[0, 0.5], [100, 1.0]], "ms": 210 },
+    "blur-in": { "alpha": [[0, 0], [100, 1]], "blur": [[0, 16], [100, 0]], "ms": 230 },
+    "slam": { "alpha": [[0, 0], [100, 1]], "scale": [[0, 0.4], [70, 1.1], [100, 1.0]], "ms": 250 }
+  },
+  "exitAnim": {
+    "none": {},
+    "fade": { "alpha": [[0, 1], [100, 0]], "ms": 140 },
+    "slide-out": { "alpha": [[0, 1], [100, 0]], "dy": [[0, 0], [100, 0.03]], "ms": 200 },
+    "pop": { "alpha": [[0, 1], [100, 0]], "scale": [[0, 1.0], [100, 1.12]], "ms": 200 },
+    "bounce": { "alpha": [[0, 1], [100, 0]], "scale": [[0, 1.0], [60, 1.06], [100, 0.9]], "ms": 220 },
+    "zoom-out": { "alpha": [[0, 1], [100, 0]], "scale": [[0, 1.0], [100, 0.9]], "ms": 220 }
+  }
+}

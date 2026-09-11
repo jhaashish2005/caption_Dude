@@ -1,3 +1,3 @@
-"""SyncCaption web backend (FastAPI)."""
+"""CaptionDude web backend (FastAPI)."""
 
 __version__ = "0.1.0"

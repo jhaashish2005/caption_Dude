@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "default": {
+    "label": "Default (template)",
+    "behavior": null,
+    "word": null,
+    "focus": false
+  },
+  "word-sync": {
+    "label": "Word Sync",
+    "behavior": "active-highlight",
+    "word": "fade",
+    "focus": false
+  },
+  "sentence-highlight": {
+    "label": "Sentence + Word Highlight",
+    "behavior": "active-highlight",
+    "word": "highlight",
+    "focus": false
+  },
+  "phrase-pop": {
+    "label": "Phrase Pop",
+    "behavior": "active-highlight",
+    "word": "pop",
+    "focus": false
+  },
+  "karaoke-sweep": {
+    "label": "Karaoke Sweep",
+    "behavior": "active-highlight",
+    "word": "karaoke",
+    "focus": false
+  },
+  "focus-word": {
+    "label": "Focus Word",
+    "behavior": "emphasis",
+    "word": "bounce",
+    "focus": true
+  },
+  "progressive-line": {
+    "label": "Progressive Line",
+    "behavior": "active-highlight",
+    "word": "none",
+    "focus": false
+  },
+  "word-emphasis": {
+    "label": "Word Emphasis",
+    "behavior": "emphasis",
+    "word": "none",
+    "focus": false
+  },
+  "beat-sync": {
+    "label": "Beat / Emphasis Sync",
+    "behavior": "alternate",
+    "word": "bounce",
+    "focus": false
+  }
+}

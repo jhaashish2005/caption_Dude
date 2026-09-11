@@ -9,7 +9,7 @@ const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void }>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    const stored = (typeof localStorage !== 'undefined' && localStorage.getItem('sc-theme')) as Theme | null
+    const stored = (typeof localStorage !== 'undefined' && localStorage.getItem('cd-theme')) as Theme | null
     return stored === 'light' ? 'light' : 'dark'
   })
 
@@ -17,7 +17,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement
     if (theme === 'dark') root.classList.add('dark')
     else root.classList.remove('dark')
-    localStorage.setItem('sc-theme', theme)
+    localStorage.setItem('cd-theme', theme)
   }, [theme])
 
   return (

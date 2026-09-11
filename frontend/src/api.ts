@@ -77,6 +77,13 @@ export const api = {
   deleteVideo: (id: string) =>
     request<{ status: string }>(`/api/videos/${id}`, { method: 'DELETE' }),
 
+  setCanvas: (id: string, canvas: { mode: string; aspectRatio: string }) =>
+    request<Video>(`/api/videos/${id}/canvas`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(canvas),
+    }),
+
   listTemplates: () => request<CaptionTemplate[]>('/api/templates'),
 
   createTemplate: (t: TemplateInput) =>

@@ -18,6 +18,13 @@ export interface CaptionSetMeta {
   created_at: string
 }
 
+export type CanvasMode = 'auto' | 'manual'
+
+export interface VideoCanvas {
+  mode: CanvasMode
+  aspectRatio: string
+}
+
 export interface Video {
   id: string
   original_name: string
@@ -27,6 +34,11 @@ export interface Video {
   error?: string | null
   language?: string | null
   duration?: number | null
+  width?: number | null
+  height?: number | null
+  aspectRatio?: string | null
+  orientation?: 'landscape' | 'portrait' | 'square' | null
+  canvas?: VideoCanvas | null
   thumbnail_url?: string | null
   video_url?: string
   is_burned?: boolean
@@ -42,11 +54,44 @@ export type PipelineStatus =
   | 'transcribed'
   | 'error'
 
-export type AnimMode = 'none' | 'pop' | 'fade' | 'slide-up' | 'bounce'
+export type AnimMode =
+  | 'none'
+  | 'pop'
+  | 'fade'
+  | 'slide-up'
+  | 'slide-out'
+  | 'bounce'
+  | 'zoom-out'
+  | 'zoom'
+  | 'slam'
+  | 'blur-in'
+  | 'kinetic-slam'
+  | 'weight'
+  | 'karaoke'
+  | 'highlight'
 
 export type TextCase = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
 
-export type WordBehavior = 'none' | 'active-highlight' | 'emphasis'
+export type WordBehavior = 'none' | 'active-highlight' | 'emphasis' | 'alternate'
+
+export type WordBoxMode = 'none' | 'pill' | 'bubble' | 'marker'
+
+/**
+ * Optional speech-synced behaviour layered on top of any template. Each style
+ * maps to a word-behavior + word-animation recipe in shared/sync_styles.json
+ * (the same file the ASS export reads), so the preview and burn stay in sync.
+ * 'default' keeps the template's own behavior untouched.
+ */
+export type CaptionSyncStyle =
+  | 'default'
+  | 'word-sync'
+  | 'sentence-highlight'
+  | 'phrase-pop'
+  | 'karaoke-sweep'
+  | 'focus-word'
+  | 'progressive-line'
+  | 'word-emphasis'
+  | 'beat-sync'
 
 export interface BurnStyle {
   font?: string
@@ -71,11 +116,23 @@ export interface BurnStyle {
   maxWords?: number
   showBox?: boolean
   wordBehavior?: WordBehavior
+  syncStyle?: CaptionSyncStyle
   entryAnimation?: AnimMode
   exitAnimation?: AnimMode
   wordAnimation?: AnimMode
   animationDuration?: number
+  animationSpeed?: number
   template?: string
+  wordBox?: WordBoxMode
+  boxColor?: string
+  boxActiveColor?: string
+  boxRadius?: number
+  boxPadX?: number
+  boxPadY?: number
+  markerTextColor?: string
+  secondaryColor?: string
+  glow?: boolean
+  glowColor?: string
 }
 
 export interface CaptionTemplate {

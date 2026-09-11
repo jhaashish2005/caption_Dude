@@ -1,81 +1,98 @@
 import { useState } from 'react'
 import { useTheme } from '../theme'
+import Logo from './Logo'
 
 interface NavbarProps {
   videoCount: number
   processingCount: number
   onLogoClick: () => void
+  libraryHref?: string
 }
 
-export default function Navbar({ videoCount, processingCount, onLogoClick }: NavbarProps) {
+export default function Navbar({ videoCount, processingCount, onLogoClick, libraryHref }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <button onClick={onLogoClick} className="group flex items-center gap-2.5">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 font-black text-white shadow-lg shadow-violet-500/30 transition-transform group-hover:scale-105">
-            <span className="text-lg">🎬</span>
+    <header className="sticky top-0 z-30 border-b border-[#E5E5E2]/60 bg-[#FAFAFA]/80 backdrop-blur-xl dark:border-[#222222]/60 dark:bg-[#0D0D0D]/80">
+      <div className="ui-container flex h-16 items-center justify-between">
+        {/* Logo */}
+        <button onClick={onLogoClick} className="group flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center">
+            <Logo className="h-8 w-8 transition group-hover:opacity-90" />
           </span>
-          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-            SyncCaption<span className="bg-gradient-to-r from-violet-500 to-fuchsia-500 bg-clip-text text-transparent"> AI</span>
+          <span className="text-base font-bold tracking-tight text-[rgb(41,41,41)] dark:text-white">
+            CaptionDude
           </span>
         </button>
 
-        <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex dark:text-slate-300">
-          <button onClick={onLogoClick} className="transition hover:text-violet-600 dark:hover:text-white">Library</button>
-          <a href="#templates" className="transition hover:text-violet-600 dark:hover:text-white">Templates</a>
-          <a href="#features" className="transition hover:text-violet-600 dark:hover:text-white">Features</a>
-          <a href="#how" className="transition hover:text-violet-600 dark:hover:text-white">How it works</a>
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-1 text-sm md:flex">
+          {libraryHref
+            ? <a href={libraryHref} className="rounded-lg px-3 py-1.5 font-medium text-accent-400 transition hover:bg-accent-400/10">Library</a>
+            : <button onClick={onLogoClick} className="rounded-lg px-3 py-1.5 font-medium text-accent-400 transition hover:bg-accent-400/10">Library</button>}
+          <a href="#templates" className="rounded-lg px-3 py-1.5 font-medium text-[#666666] transition hover:bg-[#F0F0F0] hover:text-[rgb(41,41,41)] dark:text-[#888888] dark:hover:bg-[#1A1A1A] dark:hover:text-white">Templates</a>
+          <a href="#features" className="rounded-lg px-3 py-1.5 font-medium text-[#666666] transition hover:bg-[#F0F0F0] hover:text-[rgb(41,41,41)] dark:text-[#888888] dark:hover:bg-[#1A1A1A] dark:hover:text-white">Features</a>
+          <a href="#testimonials" className="rounded-lg px-3 py-1.5 font-medium text-[#666666] transition hover:bg-[#F0F0F0] hover:text-[rgb(41,41,41)] dark:text-[#888888] dark:hover:bg-[#1A1A1A] dark:hover:text-white">Testimonials</a>
+          <a href="#faq" className="rounded-lg px-3 py-1.5 font-medium text-[#666666] transition hover:bg-[#F0F0F0] hover:text-[rgb(41,41,41)] dark:text-[#888888] dark:hover:bg-[#1A1A1A] dark:hover:text-white">FAQ</a>
         </nav>
 
+        {/* Desktop right */}
         <div className="hidden items-center gap-3 md:flex">
-          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>{videoCount} videos</span>
-          </div>
           {processingCount > 0 && (
-            <span className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-600 dark:text-amber-300">
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
+            <span className="ui-badge ui-badge--warning">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
               {processingCount} processing
             </span>
           )}
+          <span className="ui-badge ui-badge--neutral">
+            {videoCount} video{videoCount !== 1 ? 's' : ''}
+          </span>
           <button
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:scale-110 hover:text-violet-600 dark:border-white/10 dark:bg-white/5 dark:text-amber-300 dark:hover:text-amber-200"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#666666] transition hover:bg-[#F0F0F0] hover:text-[rgb(41,41,41)] dark:text-[#888888] dark:hover:bg-[#1A1A1A] dark:hover:text-white"
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
+          {libraryHref
+            ? <a href={libraryHref} className="ui-btn ui-btn--primary ui-btn--sm">Get started</a>
+            : <a href="#try" className="ui-btn ui-btn--primary ui-btn--sm">Get started</a>}
         </div>
 
+        {/* Mobile hamburger */}
         <button
           onClick={() => setMenuOpen((o) => !o)}
-          className="rounded-lg border border-slate-200 p-2 text-slate-700 md:hidden dark:border-white/10 dark:text-slate-300"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#666666] transition hover:bg-[#F0F0F0] dark:text-[#888888] dark:hover:bg-[#1A1A1A] md:hidden"
+          aria-label="Toggle menu"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {menuOpen
+              ? <path d="M18 6L6 18M6 6l12 12" />
+              : <><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></>
+            }
           </svg>
         </button>
       </div>
 
+      {/* Mobile menu */}
       {menuOpen && (
-        <div className="border-t border-slate-200 bg-white/95 px-4 py-3 md:hidden dark:border-white/10 dark:bg-slate-950/95">
-          <div className="flex flex-col gap-3 text-sm text-slate-700 dark:text-slate-200">
-            <button onClick={() => { onLogoClick(); setMenuOpen(false) }} className="text-left hover:text-violet-600 dark:hover:text-white">Library</button>
-            <a href="#templates" onClick={() => setMenuOpen(false)} className="hover:text-violet-600 dark:hover:text-white">Templates</a>
-            <a href="#features" onClick={() => setMenuOpen(false)} className="hover:text-violet-600 dark:hover:text-white">Features</a>
-            <a href="#how" onClick={() => setMenuOpen(false)} className="hover:text-violet-600 dark:hover:text-white">How it works</a>
-            <button onClick={toggleTheme} className="flex items-center gap-2 text-left hover:text-violet-600 dark:hover:text-white">
-              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            </button>
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> {videoCount} videos
-              {processingCount > 0 && <span className="text-amber-500 dark:text-amber-300">· {processingCount} processing</span>}
+        <div className="border-t border-[#E5E5E2] bg-[#FAFAFA] px-4 py-3 md:hidden dark:border-[#222222] dark:bg-[#0D0D0D]">
+          <div className="flex flex-col gap-1 text-sm">
+            {libraryHref
+              ? <a href={libraryHref} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 font-medium text-accent-400">Library</a>
+              : <button onClick={() => { onLogoClick(); setMenuOpen(false) }} className="rounded-lg px-3 py-2 text-left font-medium text-accent-400">Library</button>}
+            <a href="#templates" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 font-medium text-[#666666] dark:text-[#888888]">Templates</a>
+            <a href="#features" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 font-medium text-[#666666] dark:text-[#888888]">Features</a>
+            <a href="#testimonials" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 font-medium text-[#666666] dark:text-[#888888]">Testimonials</a>
+            <a href="#faq" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 font-medium text-[#666666] dark:text-[#888888]">FAQ</a>
+            <div className="my-2 h-px bg-[#E5E5E2] dark:bg-[#222222]" />
+            <div className="flex items-center gap-3 px-3 py-2">
+              <button onClick={() => { toggleTheme(); setMenuOpen(false) }} className="flex items-center gap-2 text-[#666666] dark:text-[#888888]">
+                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              </button>
+              <span className="text-xs text-[#999999]">{videoCount} video{videoCount !== 1 ? 's' : ''}</span>
             </div>
           </div>
         </div>
@@ -86,17 +103,20 @@ export default function Navbar({ videoCount, processingCount, onLogoClick }: Nav
 
 function SunIcon() {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="4" />
-      <path strokeLinecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" />
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2"/><path d="M12 20v2"/>
+      <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+      <path d="M2 12h2"/><path d="M20 12h2"/>
+      <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
     </svg>
   )
 }
 
 function MoonIcon() {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
     </svg>
   )
 }
