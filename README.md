@@ -2,6 +2,10 @@
 
 Professional speech-to-text captions for video, synced to every word. Make every word move.
 
+
+
+live video : https://drive.google.com/file/d/1Ii_1V70hSLZfHm-YhcHLq3sSFTgxWCD4/view?usp=drive_link
+
 Pipeline:
 
 ```
